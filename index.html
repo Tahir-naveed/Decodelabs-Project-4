@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DecodeLabs Project 4 - Full Stack Integration</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>DecodeLabs Project 4</h1>
+    <p>Frontend & Backend Integration</p>
+
+    <div class="controls">
+      <button onclick="loadUsers()">Load Users</button>
+      <button onclick="checkHealth()">Health Check</button>
+    </div>
+
+    <div id="response" class="response"></div>
+
+    <h2>Add New User</h2>
+    <form id="userForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="text" id="role" placeholder="Role" value="Intern">
+      <button type="submit">Create User</button>
+    </form>
+  </div>
+
+  <script>
+    const responseDiv = document.getElementById('response');
+    const form = document.getElementById('userForm');
+
+    async function apiRequest(url, options = {}) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+        const data = await res.json();
+        responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        responseDiv.className = 'response success';
+      } catch (err) {
+        responseDiv.innerHTML = `<p style="color:red">Error: ${err.message}</p>`;
+        responseDiv.className = 'response error';
+      }
+    }
+
+    function loadUsers() {
+      apiRequest('/api/users');
+    }
+
+    function checkHealth() {
+      apiRequest('/api/health');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const role = document.getElementById('role').value;
+
+      await apiRequest('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, role })
+      });
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
